@@ -1,0 +1,542 @@
+/* PortraitLayout — companion stylesheet for index.tsx.
+   All layout rules are scoped to plugin-owned DOM attributes.
+   Keep the HorizontalServerList theme in QuickCSS, not in this file. */
+
+[data-vc-portrait~="root"] {
+    --portrait-tab-height: 36px;
+    --portrait-divider: var(--border-subtle, #ffffff15);
+    --portrait-bg: var(--background-base-lower, var(--background-secondary, #202128));
+    --portrait-active: var(--background-modifier-selected, #ffffff18);
+    --portrait-fg: var(--text-normal, #e1e2e8);
+    --portrait-muted: var(--text-muted, #a3a6b0);
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    position: relative;
+}
+
+/* The sidebar remains mounted; its existing descendants share the grid.
+   HSL can continue positioning its server list outside the normal flow. */
+[data-vc-portrait~="root"] > [data-vc-portrait~="sidebar"] {
+    display: grid !important;
+    grid-template-columns: subgrid;
+    grid-template-rows: subgrid;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-width: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none;
+    z-index: 1;
+}
+[data-vc-portrait~="sidebar"]::before,
+[data-vc-portrait~="sidebar"]::after {
+    display: none !important;
+}
+
+/* Do not override server icon dimensions, transforms, or scrolling. */
+[data-vc-portrait~="guild-slot"] {
+    grid-column: 1;
+    grid-row: 1;
+    pointer-events: auto;
+}
+
+[data-vc-portrait~="tabs"] {
+    grid-column: 1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 5px 8px;
+    background: var(--portrait-bg);
+    border-bottom: 1px solid var(--portrait-divider);
+    min-width: 0;
+    align-items: center;
+    z-index: 3;
+    box-sizing: border-box;
+}
+.vc-portrait-tab {
+    color: var(--portrait-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    min-width: 0;
+    min-height: var(--portrait-tab-height);
+    padding: 0 4px;
+    cursor: pointer;
+}
+.vc-portrait-tab:hover {
+    color: var(--portrait-fg);
+    background: var(--portrait-active);
+}
+.vc-portrait-tab[aria-pressed="true"] {
+    color: var(--portrait-fg);
+    background: var(--portrait-active);
+    border-color: var(--portrait-divider);
+    box-shadow: inset 0 -2px 0 var(--brand-500, #5865f2);
+}
+.vc-portrait-tab:focus-visible {
+    outline: 2px solid var(--brand-500, #5865f2);
+    outline-offset: -2px;
+}
+.vc-portrait-status {
+    grid-column: 1 / -1;
+    color: var(--portrait-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.vc-portrait-status:empty { display: none; }
+
+/* Three tabs sharing one grid cell. Rent is wild. */
+[data-vc-portrait~="channel-slot"],
+[data-vc-portrait~="page"] {
+    grid-column: 1;
+    grid-row: 3;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    align-self: stretch;
+    overflow: hidden;
+}
+[data-vc-portrait~="channel-slot"] { pointer-events: auto; }
+[data-vc-portrait~="channel-list"] {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    border: 0 !important;
+    margin: 0 !important;
+}
+
+/* Voice gets its own row so the mute button can't spawn camp the text box. */
+[data-vc-portrait~="panel-slot"] {
+    grid-column: 1;
+    grid-row: 4;
+    pointer-events: auto;
+}
+[data-vc-portrait~="panel-slot"],
+[data-vc-portrait~="user-panel"] {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    height: auto !important;
+    box-sizing: border-box;
+}
+[data-vc-portrait~="user-panel"] {
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-top: 1px solid var(--portrait-divider) !important;
+}
+[data-vc-portrait~="resize"] { display: none !important; }
+
+/* Inactive tabs lurk in the DOM for a quick comeback. */
+[data-vc-portrait-view="channels"] [data-vc-portrait~="page"] {
+    display: none !important;
+}
+[data-vc-portrait-view="chat"] [data-vc-portrait~="channel-slot"],
+[data-vc-portrait-view="members"] [data-vc-portrait~="channel-slot"] {
+    display: none !important;
+}
+[data-vc-portrait-view="chat"] [data-vc-portrait~="member-host"] {
+    display: none !important;
+}
+
+/* Members: the native member list becomes the sole content of the page.
+   Only wrappers on the native list's ancestor chain remain visible. */
+[data-vc-portrait-view="members"] [data-vc-portrait~="member-other"] {
+    display: none !important;
+}
+[data-vc-portrait-view="members"] :is([data-vc-portrait~="member-path"], [data-vc-portrait~="member-list"]) {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    inset: auto !important;
+}
+[data-vc-portrait-view="members"] [data-vc-portrait~="member-scroll"] {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+[data-vc-portrait-view="members"] [data-vc-portrait~="member-scroll"] [class*="member_"] {
+    max-width: none !important;
+    width: auto !important;
+}
+
+/* Chat remains shrinkable; don't change avatar placement, message content,
+   attachments, or native action buttons. */
+[data-vc-portrait-view="chat"] [data-vc-portrait~="page"]
+:is([class*="chatContent_"], [class*="messagesWrapper_"], [class*="content_"], [class*="channelTextArea_"], [class*="form_"]) {
+    min-width: 0 !important;
+    min-height: 0;
+}
+[data-vc-portrait-view="chat"] [data-vc-portrait~="page"]
+:is([class*="messageContent_"], [class*="embedDescription_"], [class*="embedTitle_"]) {
+    /* One cursed URL should never get to decide the window width. */
+    overflow-wrap: anywhere;
+}
+[data-vc-portrait-view="chat"] [data-vc-portrait~="page"] [class*="embedFull_"] {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+}
+[data-vc-portrait-view="chat"] [data-vc-portrait~="page"] [class*="newMessagesBar_"] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+/* Safe fallback if HSL is absent or not recognized: leave the original
+   native vertical server rail permanently visible instead of hiding it. */
+[data-vc-portrait-servers="vertical"][data-vc-portrait~="root"] {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+}
+[data-vc-portrait-servers="vertical"] > [data-vc-portrait~="sidebar"] {
+    grid-column: 1 / -1;
+}
+[data-vc-portrait-servers="vertical"] [data-vc-portrait~="guild-slot"] {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-height: 0;
+}
+[data-vc-portrait-servers="vertical"] > [data-vc-portrait~="tabs"] {
+    grid-column: 2;
+    grid-row: 1;
+}
+[data-vc-portrait-servers="vertical"] :is([data-vc-portrait~="channel-slot"], [data-vc-portrait~="page"]) {
+    grid-column: 2;
+    grid-row: 2;
+}
+[data-vc-portrait-servers="vertical"] [data-vc-portrait~="panel-slot"] {
+    grid-column: 2;
+    grid-row: 3;
+}
+
+/* On very small windows, make the controls compact but not hover-based. */
+@media (max-width: 600px) {
+    [data-vc-portrait~="root"] { --portrait-tab-height: 32px; }
+    [data-vc-portrait~="tabs"] { padding: 4px; gap: 3px; }
+    .vc-portrait-tab { font-size: 12px; }
+}
+
+/* ==========================================================
+   v3 — Full-width private list and pinned account folder
+   ========================================================== */
+
+[data-vc-portrait-dm="true"] > [data-vc-portrait~="tabs"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+[data-vc-portrait~="tabs"] .vc-portrait-tab[hidden] {
+    display: none !important;
+}
+
+/* DM rows still think they're in a tiny sidebar. Bless. */
+[data-vc-portrait-dm="true"][data-vc-portrait-view="channels"]
+[data-vc-portrait~="channel-list"] :is(
+    [data-vc-portrait~="dm-list"],
+    [data-vc-portrait~="dm-scroll"],
+    [class*="privateChannels_"],
+    [class*="-privateChannels"],
+    [class*="scroller_"],
+    [class*="-scroller"]
+) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box;
+}
+[data-vc-portrait-dm="true"][data-vc-portrait-view="channels"]
+[data-vc-portrait~="channel-list"] :is([class*="channel_"], [class*="-channel "], [class$="-channel"]) {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    margin-inline: 8px !important;
+    margin-block: 1px !important;
+    align-self: stretch !important;
+    box-sizing: border-box;
+}
+[data-vc-portrait-dm="true"][data-vc-portrait-view="channels"]
+[data-vc-portrait~="channel-list"] :is([class*="channel_"], [class*="-channel "], [class$="-channel"])
+:is([class*="link_"], [class*="interactive_"], [class*="layout_"], [class*="-link "], [class$="-link"]) {
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: 1 1 auto !important;
+}
+/* Make the Friends / Nitro / DM row feel like one full-width click target
+   and push native pin/close affordances to the trailing edge. */
+[data-vc-portrait-dm="true"][data-vc-portrait-view="channels"]
+[data-vc-portrait~="channel-list"] :is([class*="channel_"], [class*="-channel "], [class$="-channel"])
+:is([class*="link_"], [class*="interactive_"], [class*="-link "], [class$="-link"]) {
+    width: 100% !important;
+    min-height: 34px;
+    box-sizing: border-box;
+}
+[data-vc-portrait-dm="true"][data-vc-portrait-view="channels"]
+[data-vc-portrait~="channel-list"] :is([class*="channel_"], [class*="-channel "], [class$="-channel"])
+[class*="children_"] {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+}
+
+/* Hide the whole idle footer; active calls and the right-click account
+   shortcut restore the actual Discord controls, not replicas. */
+[data-vc-portrait-account="collapsed"] [data-vc-portrait~="panel-slot"],
+[data-vc-portrait-account="collapsed"] [data-vc-portrait~="user-panel"] {
+    display: none !important;
+}
+
+/* Collapsible account folder. The existing native folder dimensions and
+   colors are sampled by the plugin. HSL still handles list orientation. */
+[data-vc-portrait~="root"] {
+    --portrait-account-icon-size: var(--HSL-server-icon-size, 40px);
+    --portrait-account-gap: var(--HSL-server-spacing, 10px);
+    --portrait-account-bg: var(--portrait-native-group-bg, var(--bg-mod-subtle, var(--background-modifier-hover, #27282e)));
+    --portrait-account-extra-rotation: 0deg;
+}
+[data-vc-portrait-servers="horizontal"] {
+    --portrait-account-extra-rotation: 90deg;
+}
+:is(
+    [data-vc-portrait~="account-folder-toggle"],
+    [data-vc-portrait~="account-group-start"],
+    [data-vc-portrait~="account-group-middle"],
+    [data-vc-portrait~="account-group-end"]
+) {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: calc(var(--portrait-account-icon-size) + var(--portrait-account-gap)) !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding-block: calc(var(--portrait-account-gap) / 2) !important;
+    box-sizing: border-box !important;
+    pointer-events: auto;
+}
+[data-vc-portrait-folder="expanded"] :is(
+    [data-vc-portrait~="account-folder-toggle"],
+    [data-vc-portrait~="account-group-start"],
+    [data-vc-portrait~="account-group-middle"],
+    [data-vc-portrait~="account-group-end"]
+) {
+    background: var(--portrait-account-bg) !important;
+    border-radius: 0 !important;
+}
+[data-vc-portrait-folder="expanded"] [data-vc-portrait~="account-folder-toggle"] {
+    border-start-start-radius: 16px !important;
+    border-start-end-radius: 16px !important;
+}
+[data-vc-portrait-folder="expanded"] [data-vc-portrait~="account-group-end"] {
+    border-end-start-radius: 16px !important;
+    border-end-end-radius: 16px !important;
+    margin-block-end: var(--portrait-account-gap) !important;
+}
+[data-vc-portrait-folder="collapsed"] :is(
+    [data-vc-portrait~="account-group-start"],
+    [data-vc-portrait~="account-group-middle"],
+    [data-vc-portrait~="account-group-end"]
+) {
+    display: none !important;
+}
+[data-vc-portrait-folder="collapsed"] [data-vc-portrait~="account-folder-toggle"] {
+    background: transparent !important;
+    margin-block-end: var(--portrait-account-gap) !important;
+}
+
+.vc-portrait-folder-button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    position: relative;
+    width: var(--portrait-native-folder-size, var(--guildbar-folder-size, var(--portrait-account-icon-size))) !important;
+    height: var(--portrait-native-folder-size, var(--guildbar-folder-size, var(--portrait-account-icon-size))) !important;
+    padding: 0;
+    border: 0;
+    border-radius: var(--portrait-native-folder-radius, 32%);
+    background: var(--portrait-native-folder-bg, var(--bg-mod-subtle, #292a30));
+    color: var(--brand-500, #5865f2);
+    cursor: pointer;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.vc-portrait-folder-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    width: 76%;
+    height: 76%;
+    transform: rotate(calc(var(--portrait-avatar-turn, 0deg) + var(--portrait-account-extra-rotation, 0deg)));
+    pointer-events: none;
+}
+.vc-portrait-folder-mini,
+.vc-portrait-folder-mini-avatar {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 30%;
+    overflow: hidden;
+}
+.vc-portrait-folder-mini-home {
+    color: white;
+    background: var(--brand-500, #5865f2);
+}
+.vc-portrait-folder-mini-settings {
+    background: var(--background-base-lowest, #171820);
+    color: var(--text-normal, #e1e2e8);
+}
+.vc-portrait-folder-mini svg {
+    display: block;
+    width: 76%;
+    height: 76%;
+}
+.vc-portrait-folder-mini-avatar { object-fit: cover; }
+.vc-portrait-folder-glyph {
+    display: none;
+    width: 54%;
+    height: 54%;
+    transform: rotate(calc(var(--portrait-avatar-turn, 0deg) + var(--portrait-account-extra-rotation, 0deg)));
+    pointer-events: none;
+}
+.vc-portrait-folder-button[aria-expanded="true"] { background: transparent; }
+.vc-portrait-folder-button[aria-expanded="true"] .vc-portrait-folder-preview { display: none; }
+.vc-portrait-folder-button[aria-expanded="true"] .vc-portrait-folder-glyph { display: block; }
+.vc-portrait-folder-button:hover { filter: brightness(1.13); }
+.vc-portrait-folder-button:focus-visible {
+    outline: 2px solid var(--brand-500, #5865f2);
+    outline-offset: -2px;
+}
+
+.vc-portrait-profile-button,
+.vc-portrait-settings-button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    flex: 0 0 auto;
+    /* HSL's native icon size is authoritative, not the inner home SVG. */
+    width: var(--portrait-account-icon-size, 40px) !important;
+    height: var(--portrait-account-icon-size, 40px) !important;
+    padding: 0;
+    border: 0;
+    border-radius: 30%;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-radius 120ms ease, filter 120ms ease;
+}
+.vc-portrait-profile-button {
+    background: var(--background-secondary, #27282e);
+}
+.vc-portrait-profile-button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: rotate(calc(var(--portrait-avatar-turn, 0deg) + var(--portrait-account-extra-rotation, 0deg))) !important;
+    pointer-events: none;
+}
+.vc-portrait-settings-button {
+    background: var(--background-base-lowest, #171820);
+    color: var(--text-normal, #e1e2e8);
+}
+.vc-portrait-settings-button svg {
+    display: block;
+    width: 56%;
+    height: 56%;
+    transform: rotate(calc(var(--portrait-avatar-turn, 0deg) + var(--portrait-account-extra-rotation, 0deg)));
+    pointer-events: none;
+}
+.vc-portrait-profile-button:hover,
+.vc-portrait-settings-button:hover {
+    border-radius: 23%;
+    filter: brightness(1.13);
+}
+.vc-portrait-profile-button:focus-visible,
+.vc-portrait-settings-button:focus-visible {
+    outline: 2px solid var(--brand-500, #5865f2);
+    outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .vc-portrait-profile-button, .vc-portrait-settings-button { transition: none; }
+}
+
+[data-vc-portrait-folder="expanded"] :is(
+    [data-vc-portrait~="account-folder-toggle"],
+    [data-vc-portrait~="account-group-start"],
+    [data-vc-portrait~="account-group-middle"],
+    [data-vc-portrait~="account-group-end"]
+) {
+    background: transparent !important;
+    position: relative !important;
+    isolation: isolate;
+}
+
+[data-vc-portrait-folder="expanded"] :is(
+    [data-vc-portrait~="account-folder-toggle"],
+    [data-vc-portrait~="account-group-start"],
+    [data-vc-portrait~="account-group-middle"],
+    [data-vc-portrait~="account-group-end"]
+)::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: 6px;
+    background: var(--portrait-account-bg);
+    z-index: -1;
+    pointer-events: none;
+}
+
+[data-vc-portrait~="account-folder-toggle"]::after {
+    border-radius: 12px 12px 0 0;
+}
+
+[data-vc-portrait~="account-group-end"]::after {
+    border-radius: 0 0 12px 12px;
+}
+
+/* Home wins even when collapsed. RIP tiny folder preview. */
+
+.vc-portrait-folder-button .vc-portrait-folder-preview {
+    display: none !important;
+}
+
+.vc-portrait-folder-button .vc-portrait-folder-glyph {
+    display: block !important;
+}
